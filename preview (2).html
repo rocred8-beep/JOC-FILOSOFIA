@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<title>Món Filosòfic</title>
+
+<style>
+body {
+  font-family: Arial;
+  color: white;
+  text-align: center;
+  transition: background 1s;
+}
+
+#game {
+  max-width: 900px;
+  margin: auto;
+  padding: 20px;
+  background: rgba(0,0,0,0.8);
+  border-radius: 10px;
+}
+
+/* BARRAS VERTICALES */
+#stats {
+  margin-bottom: 20px;
+}
+
+.stat {
+  margin: 10px 0;
+}
+
+.bar {
+  height: 12px;
+  background: lime;
+  transition: width 0.5s;
+}
+
+img {
+  width: 180px;
+  margin: 10px;
+  border-radius: 10px;
+}
+
+button {
+  display: block;
+  margin: 10px auto;
+  padding: 10px;
+  background: #333;
+  color: white;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #777;
+}
+</style>
+</head>
+
+<body>
+
+<div id="game">
+<h1>Món Filosòfic</h1>
+
+<div id="stats">
+  <div class="stat">Raó<div id="rao" class="bar"></div></div>
+  <div class="stat">Felicitat<div id="felicitat" class="bar"></div></div>
+  <div class="stat">Llibertat<div id="llibertat" class="bar"></div></div>
+  <div class="stat">Moral<div id="moral" class="bar"></div></div>
+</div>
+
+<img id="image">
+<p id="text"></p>
+<div id="choices"></div>
+</div>
+
+<script>
+let state = 0;
+
+let stats = {rao:0, felicitat:0, llibertat:0, moral:0};
+
+const images = {
+  plato:"https://upload.wikimedia.org/wikipedia/commons/8/88/Plato_Silanion_Musei_Capitolini_MC1377.jpg",
+  descartes:"https://upload.wikimedia.org/wikipedia/commons/6/6a/Frans_Hals_-_Portret_van_René_Descartes.jpg",
+  hume:"https://upload.wikimedia.org/wikipedia/commons/6/6c/David_Hume.jpg",
+  kant:"https://upload.wikimedia.org/wikipedia/commons/4/4c/Immanuel_Kant_%28painted_portrait%29.jpg",
+  mill:"https://upload.wikimedia.org/wikipedia/commons/9/95/John_Stuart_Mill_by_London_Stereoscopic_Company.jpg",
+  nietzsche:"https://upload.wikimedia.org/wikipedia/commons/1/1b/Nietzsche187a.jpg",
+  nussbaum:"https://upload.wikimedia.org/wikipedia/commons/0/0b/Martha_Nussbaum_2010.jpg"
+};
+
+function updateStats(){
+  for(let k in stats){
+    document.getElementById(k).style.width = (stats[k]*10)+"%";
+  }
+}
+
+function render(){
+  const t = document.getElementById("text");
+  const c = document.getElementById("choices");
+  const img = document.getElementById("image");
+
+  c.innerHTML="";
+  updateStats();
+
+  // INTRO
+  if(state===0){
+    img.src=images.plato;
+    t.innerText =
+    "Plató: 'La majoria viu en la ignorància.'\n" +
+    "Nietzsche: 'O potser la veritat no existeix.'\n" +
+    "Plató: 'Vols sortir de la caverna?'";
+
+    add("Sí",1,()=>stats.rao++);
+    add("No",2,()=>stats.llibertat++);
+  }
+
+  // DEBAT DESCARTES-HUME
+  else if(state===1){
+    img.src=images.descartes;
+    t.innerText =
+    "Descartes: 'Dubto, per tant existeixo.'\n" +
+    "Hume: 'No, només perceps.'\n" +
+    "Descartes: 'La raó és superior.'\n" +
+    "Hume: 'L'experiència és tot.'";
+
+    add("Raó",3,()=>stats.rao+=2);
+    add("Experiència",4,()=>stats.felicitat++);
+  }
+
+  // CAMÍ NIETZSCHE
+  else if(state===2){
+    img.src=images.nietzsche;
+    t.innerText =
+    "Nietzsche: 'Trenca les normes.'\n" +
+    "Kant: 'Sense normes no hi ha moral.'\n" +
+    "Nietzsche: 'La moral és una invenció.'";
+
+    add("Seguir Nietzsche",5,()=>stats.llibertat+=2);
+    add("Seguir Kant",6,()=>stats.moral++);
+  }
+
+  // DILEMA 1 (MENTIR)
+  else if(state===3){
+    img.src=images.kant;
+    t.innerText =
+    "Kant: 'Mai mentir.'\n" +
+    "Mill: 'Mentir pot salvar vides.'\n" +
+    "Nietzsche: 'La veritat és irrellevant.'";
+
+    add("No mentir",6,()=>stats.moral+=2);
+    add("Mentir",7,()=>stats.felicitat+=2);
+  }
+
+  // HUME ESCÈPTIC
+  else if(state===4){
+    img.src=images.hume;
+    t.innerText =
+    "Hume: 'No pots provar res.'\n" +
+    "Descartes: 'Sí que puc!'";
+
+    add("Acceptar dubte",8,()=>stats.rao++);
+    add("Buscar certesa",3,()=>stats.rao++);
+  }
+
+  // RAMA INTERMEDIA (ALLARGA JOC)
+  else if(state===5 || state===6 || state===7 || state===8){
+    img.src=images.mill;
+    t.innerText =
+    "Mill: 'Què és millor: felicitat o deure?'\n" +
+    "Kant: 'El deure.'\n" +
+    "Nietzsche: 'El poder.'";
+
+    add("Felicitat",9,()=>stats.felicitat+=2);
+    add("Deure",10,()=>stats.moral+=2);
+    add("Poder",11,()=>stats.llibertat+=2);
+  }
+
+  // SEGON DILEMA (TRAMVIA)
+  else if(state===9 || state===10 || state===11){
+    img.src=images.nussbaum;
+    t.innerText =
+    "DILEMA: Un tramvia matarà 5 persones.\n" +
+    "Pots desviar-lo i matar-ne 1.\n" +
+    "Mill: 'Salva 5.'\n" +
+    "Kant: 'No matis.'";
+
+    add("Desviar",12,()=>stats.felicitat+=2);
+    add("No fer res",13,()=>stats.moral+=2);
+  }
+
+  // FASE FINAL (LLARGA)
+  else if(state===12 || state===13){
+    img.src=images.plato;
+    t.innerText =
+    "Plató: 'Has vist la veritat.'\n" +
+    "Nietzsche: 'O has creat una il·lusió.'\n" +
+    "Nussbaum: 'Què és una vida bona?'";
+
+    add("Raó",14,()=>stats.rao++);
+    add("Felicitat",14,()=>stats.felicitat++);
+    add("Llibertat",14,()=>stats.llibertat++);
+    add("Moral",14,()=>stats.moral++);
+  }
+
+  else if(state===14){
+    final();
+  }
+}
+
+function final(){
+  let t=document.getElementById("text");
+
+  if(stats.rao>=5) t.innerText="FINAL RACIONALISTA";
+  else if(stats.felicitat>=5) t.innerText="FINAL UTILITARISTA";
+  else if(stats.llibertat>=5) t.innerText="FINAL NIETZSCHEÀ";
+  else if(stats.moral>=5) t.innerText="FINAL KANTIÀ";
+  else t.innerText="FINAL COMPLEX";
+
+  document.getElementById("choices").innerHTML =
+  '<button onclick="restart()">Reiniciar</button>';
+}
+
+function restart(){
+  state=0;
+  stats={rao:0,felicitat:0,llibertat:0,moral:0};
+  render();
+}
+
+function add(txt,next,effect){
+  let b=document.createElement("button");
+  b.innerText=txt;
+  b.onclick=()=>{
+    if(effect) effect();
+    state=next;
+    render();
+  };
+  document.getElementById("choices").appendChild(b);
+}
+
+render();
+</script>
+
+</body>
+</html>
